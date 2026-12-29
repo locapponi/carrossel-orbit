@@ -7,7 +7,7 @@ html{background:#0c1014;color:#f5f5f5;font:14px/18px -apple-system,"Segoe UI",Ro
 button{all:unset;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid #4a5df9;outline-offset:3px;border-radius:6px}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav{position:fixed;inset:0 auto 0 0;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+#nav{position:fixed;inset:0 auto 0 0;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px}
 main{width:min(470px,100%);margin:0 auto;padding:28px 0 45vh}
 article{margin-bottom:28px}
 header{display:flex;align-items:center;gap:10px;padding:0 10px 10px}
@@ -35,12 +35,14 @@ video{width:100%;height:100%;display:block;object-fit:cover;background:#fff}
 .barra,.abas{display:none}
 .ver{position:fixed;right:24px;top:20px;display:flex;padding:4px;border-radius:99px;background:#25292e;z-index:3}.ver button{padding:8px 16px;border-radius:99px;font-weight:600;color:#c3c7cc}.ver [aria-pressed=true]{background:#f5f5f5;color:#111}
 .fone{position:fixed;inset:0;display:grid;place-items:center}.fone[hidden]{display:none}.fone iframe{width:390px;height:min(844px,calc(100dvh - 48px));border:0;border-radius:44px;outline:10px solid #25292e;background:#0c1014}
-.celular main,.celular nav{display:none}
-@media(max-width:700px){nav,.ver,.fone,.seta{display:none}main{padding:0 0 calc(80px + env(safe-area-inset-bottom))}.palco{border-radius:0;border-inline:0}
+.tela{position:fixed;inset:0 0 0 72px;width:calc(100% - 72px);height:100%;border:0;background:#0c1014}.tela[hidden]{display:none}
+.no-estudio main,.no-estudio .barra,.celular main,.celular #nav,.celular .tela{display:none}
+nav button,.abas button{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#a8a8a8}nav [aria-current],.abas [aria-current]{color:#fff}nav [aria-current] svg,.abas [aria-current] svg{stroke-width:2.8}nav button:hover{background:#1a1f25}#nav{gap:16px;z-index:2}nav span,.abas span{display:grid;place-items:center;width:44px;height:44px}
+@media(max-width:700px){.tela{inset:0;width:100%;height:calc(100% - 50px - env(safe-area-inset-bottom))}#nav,.ver,.fone,.seta{display:none}main{padding:0 0 calc(80px + env(safe-area-inset-bottom))}.palco{border-radius:0;border-inline:0}
 .barra{display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:2;height:52px;padding:0 14px;background:#0c1014;font-size:20px;font-weight:600}.barra svg:first-of-type{margin-left:auto}
 .abas{display:flex;justify-content:space-around;align-items:center;position:fixed;inset:auto 0 0;z-index:2;height:calc(50px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#0c1014;border-top:1px solid #25292e}.abas .foto{width:28px;height:28px}}
 </style></head><body>
-<nav aria-hidden="true" id="nav"></nav><div class="barra" id="barra">Para você</div><main id="feed"></main><div class="abas" id="abas" aria-hidden="true"></div>
+<nav aria-label="Telas" id="nav"></nav><div class="barra" id="barra">Para você</div><main id="feed"></main><nav class="abas" id="abas" aria-label="Telas"></nav><iframe class="tela" id="tela" title="Estúdio de música" allow="autoplay; clipboard-write" hidden></iframe>
 <div class="ver" id="ver"><button aria-pressed="true">Computador</button><button aria-pressed="false">Celular</button></div><div class="fone" id="fone" hidden></div>
 <script>
 const I={
@@ -51,13 +53,18 @@ const I={
  busca:'<circle cx="11" cy="11" r="7.500"/><path d="m17 17 4.500 4.500"/>',mais:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
  mudo:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9.500l5 5m0-5-5 5"/>',alto:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM16 9a4.500 4.500 0 0 1 0 6m2.500-8.500a8 8 0 0 1 0 11"/>',
  d:'<path d="m9 5 7 7-7 7"/>',e:'<path d="m15 5-7 7 7 7"/>'};
+I.estudio='<path d="M5 4v7m0 4v5M12 4v2m0 4v10M19 4v9m0 4v3M2.5 13h5M9.5 8h5M16.5 15h5"/>';
+// Tela do estúdio; vazio = feed sem estúdio
+const ESTUDIO='estudio.html';
 const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${I[n]}</svg>`;
-nav.innerHTML=['casa','video','envia','busca','coracao'].map(n=>ic(n,26)).join('');
+const TELAS={casa:['','Início'],estudio:['#estudio','Estúdio de música']};
+const itens=l=>l.filter(n=>n!=='estudio'||ESTUDIO).map(n=>TELAS[n]?`<button data-tela="${TELAS[n][0]}" aria-label="${TELAS[n][1]}" title="${TELAS[n][1]}">${ic(n,26)}</button>`:`<span aria-hidden="true">${ic(n,26)}</span>`).join('');
+document.getElementById('nav').innerHTML=itens(['casa','video','estudio','envia','busca','coracao']);
 barra.insertAdjacentHTML('beforeend',ic('coracao')+ic('envia'));
 // Troque aqui a legenda, o nome do perfil e a ordem dos vídeos
 const VIDEOS=['1-condominio','2-clinica','3-imobiliaria','4-loja','5-restaurante','6-marca'];
 const LOGO='<img src="avatar.svg" width="24" alt="">';
-abas.innerHTML=['casa','video','envia','busca'].map(n=>ic(n,26)).join('')+`<div class="foto">${LOGO.replace('24','18')}</div>`;
+abas.innerHTML=itens(['casa','video','estudio','busca'])+`<span aria-hidden="true"><div class="foto">${LOGO.replace('24','18')}</div></span>`;
 const topo=(nome,quando,foto)=>`<header><div class="anel"><div class="foto" ${foto.startsWith('#')?`style="background:${foto}"`:''}>${foto.startsWith('#')?'':foto}</div></div><div><b>${nome}</b> <span class="fraco">• ${quando}</span></div><span class="mais">${ic('mais')}</span></header>`;
 const pe=(nome,leg,a,b)=>`<div class="acoes"><button class="curtir" aria-label="Curtir">${ic('coracao')}</button><span>${ic('balao')}${a}</span><span>${ic('repost')}${b}</span><span>${ic('envia')}</span><span class="fim">${ic('salva')}</span></div><p class="leg"><b>${nome}</b> ${leg}</p>`;
 const falso=(n,q,c,cor,leg,a,b)=>`<article>${topo(n,q,cor)}<div class="palco"><div class="falso ${c}"></div></div>${pe(n,leg,a,b)}</article>`;
@@ -76,7 +83,7 @@ addEventListener('click',solta,true);addEventListener('keydown',solta,true);
 const pinta=()=>{pts.forEach((p,i)=>p.classList.toggle('on',i===atual));$('.ant').hidden=!atual;$('.prox').hidden=atual===vs.length-1;
  $('.conta').textContent=`${atual+1}/${vs.length}`;$('.conta').style.opacity=1;clearTimeout(tempo);tempo=setTimeout(()=>$('.conta').style.opacity=0,2500)};
 const vai=n=>trilho.scrollTo({left:n*trilho.clientWidth,behavior:'smooth'});
-trilho.addEventListener('scroll',()=>{const n=Math.round(trilho.scrollLeft/trilho.clientWidth);if(n!==atual){atual=n;parado=false;vs[n].currentTime=0;pinta();toca()}});
+trilho.addEventListener('scroll',()=>{if(!trilho.clientWidth||!tela.hidden)return;const n=Math.round(trilho.scrollLeft/trilho.clientWidth);if(n!==atual){atual=n;parado=false;vs[n].currentTime=0;pinta();toca()}});
 $('.ant').onclick=()=>vai(atual-1);$('.prox').onclick=()=>vai(atual+1);
 $('.som').onclick=()=>{mudo=!mudo;mostra();toca()};
 vs.forEach(v=>v.onclick=()=>{parado=!parado;toca()});
@@ -85,6 +92,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)toca()});
 addEventListener('resize',()=>trilho.scrollTo({left:atual*trilho.clientWidth}));
 document.querySelectorAll('.curtir').forEach(b=>b.onclick=()=>b.classList.toggle('curtido'));
 // No computador, a versão de celular abre dentro de um aparelho: a mesma página em 390 px
-if(self!==top)ver.remove();else[...ver.children].forEach((b,i)=>b.onclick=()=>{[...ver.children].forEach((x,j)=>x.ariaPressed=i===j);document.body.classList.toggle('celular',!!i);fone.hidden=!i;fone.innerHTML=i?`<iframe src="${location.pathname}?celular" title="Versão de celular" allow="autoplay"></iframe>`:''});
+if(self!==top)ver.remove();else[...ver.children].forEach((b,i)=>b.onclick=()=>{[...ver.children].forEach((x,j)=>x.ariaPressed=i===j);document.body.classList.toggle('celular',!!i);fone.hidden=!i;tela.contentWindow?.postMessage('sai','*');fone.innerHTML=i?`<iframe src="${location.pathname}?celular${location.hash}" title="Versão de celular" allow="autoplay"></iframe>`:''});
+// Troca de tela como no aplicativo: o endereço muda para #estudio e o botão voltar funciona
+history.scrollRestoration='manual';let onde=0;addEventListener('scroll',()=>{if(tela.hidden)onde=scrollY});
+const troca=()=>{const e=!!ESTUDIO&&location.hash==='#estudio',volta=!e&&!tela.hidden,y=onde;if(e&&!tela.getAttribute('src'))tela.src=ESTUDIO+'?feed';tela.hidden=!e;if(!e)tela.contentWindow?.postMessage('sai','*');document.body.classList.toggle('no-estudio',e);if(volta){trilho.scrollLeft=atual*trilho.clientWidth;scrollTo(0,y)}
+ document.querySelectorAll('[data-tela]').forEach(b=>b.dataset.tela===(e?'#estudio':'')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
+document.querySelectorAll('[data-tela]').forEach(b=>b.onclick=()=>{const h=b.dataset.tela;if(location.hash===h)scrollTo({top:0,behavior:'smooth'});else location.hash=h});
+addEventListener('hashchange',troca);troca();
 mostra();pinta();
 </script></body></html>
